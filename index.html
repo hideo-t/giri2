@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>ギリギリ商事 〜秘書は見た！社長の大暴走〜</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Zen+Old+Mincho:wght@400;700;900&family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+--bg:#1a1410;--card:#2a2218;--card2:#332a1e;--gold:#d4a843;--gold2:#f0c35a;
+--red:#e04040;--blue:#4488cc;--green:#55aa55;--pink:#e07090;--purple:#9966cc;
+--text:#e8dcc8;--text2:#b0a090;--text3:#706050;
+--font-gothic:'Zen Kaku Gothic New',sans-serif;
+--font-mincho:'Zen Old Mincho',serif;
+--font-dot:'DotGothic16',monospace;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font-gothic)}
+body{display:flex;flex-direction:column;max-width:480px;margin:0 auto;position:relative}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--text3);border-radius:2px}
+
+/* Screens */
+.screen{display:none;flex-direction:column;height:100vh;height:100dvh;width:100%;position:absolute;top:0;left:0;z-index:1}
+.screen.active{display:flex;z-index:10}
+
+/* ===== TITLE SCREEN ===== */
+#title-screen{
+background:linear-gradient(180deg,#0d0a06 0%,#1a1410 30%,#2a1a10 100%);
+align-items:center;justify-content:center;gap:10px;
+}
+#title-screen::before{
+content:'';position:absolute;top:0;left:0;right:0;bottom:0;
+background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.15) 2px,rgba(0,0,0,.15) 4px);
+pointer-events:none;z-index:1;
+}
+.title-sub{font-family:var(--font-dot);font-size:11px;color:var(--gold);letter-spacing:4px;z-index:2;opacity:0;animation:fadeUp .8s .3s forwards}
+.title-main{font-family:var(--font-mincho);font-size:36px;font-weight:900;color:var(--gold2);text-shadow:0 0 30px rgba(212,168,67,.4);z-index:2;opacity:0;animation:fadeUp .8s .6s forwards;text-align:center;line-height:1.3}
+.title-tagline{font-family:var(--font-mincho);font-size:14px;color:var(--pink);z-index:2;opacity:0;animation:fadeUp .8s .9s forwards}
+.title-deco{font-size:48px;z-index:2;opacity:0;animation:fadeUp .8s .2s forwards;filter:drop-shadow(0 0 15px rgba(212,168,67,.3))}
+.title-stamp{
+position:absolute;top:20%;right:10%;
+font-family:var(--font-mincho);font-size:14px;color:var(--red);
+border:2px solid var(--red);padding:4px 8px;
+transform:rotate(12deg);z-index:2;opacity:0;animation:stampIn .4s 1.5s forwards;
+}
+.title-ver{font-family:var(--font-dot);font-size:10px;color:var(--text3);z-index:2;opacity:0;animation:fadeUp .8s 1s forwards}
+.start-btn{
+margin-top:30px;z-index:2;
+font-family:var(--font-mincho);font-size:18px;
+background:none;border:1px solid var(--gold);color:var(--gold);
+padding:12px 48px;cursor:pointer;
+opacity:0;animation:fadeUp .8s 1.2s forwards;
+transition:all .3s;letter-spacing:4px;
+}
+.start-btn:active{background:var(--gold);color:var(--bg);transform:scale(.96)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes stampIn{from{opacity:0;transform:rotate(12deg) scale(2)}to{opacity:.8;transform:rotate(12deg) scale(1)}}
+
+/* ===== GAME SCREEN ===== */
+#game-screen{background:var(--bg)}
+
+/* Header */
+.game-header{
+padding:8px 12px;background:var(--card);
+border-bottom:1px solid var(--text3);
+display:flex;justify-content:space-between;align-items:center;
+flex-shrink:0;
+}
+.header-left{display:flex;flex-direction:column;gap:2px}
+.period-label{font-family:var(--font-dot);font-size:11px;color:var(--gold)}
+.company-name{font-family:var(--font-mincho);font-size:13px;color:var(--text2)}
+.header-btns{display:flex;gap:6px}
+.header-btn{
+background:var(--card2);border:1px solid var(--text3);color:var(--text2);
+font-size:11px;padding:4px 8px;border-radius:4px;cursor:pointer;
+font-family:var(--font-dot);
+}
+.header-btn:active{background:var(--gold);color:var(--bg)}
+.header-btn.active-mode{background:var(--red);color:#fff;border-color:var(--red)}
+
+/* Stats Bar */
+.stats-bar{
+padding:8px 12px;background:var(--card2);
+display:grid;grid-template-columns:repeat(5,1fr);gap:4px;
+flex-shrink:0;border-bottom:1px solid rgba(255,255,255,.05);
+}
+.stat-item{display:flex;flex-direction:column;align-items:center;gap:1px}
+.stat-icon{font-size:14px}
+.stat-val{font-family:var(--font-dot);font-size:12px;font-weight:700;transition:color .3s}
+.stat-label{font-size:8px;color:var(--text3)}
+.stat-val.danger{color:var(--red);animation:pulse .5s infinite}
+.stat-val.warning{color:#e0a030}
+.stat-val.good{color:var(--green)}
+@keyframes pulse{50%{opacity:.5}}
+
+/* Hidden stats */
+.hidden-stats{
+padding:4px 12px;background:rgba(100,50,150,.15);
+display:none;gap:4px;flex-shrink:0;
+border-bottom:1px solid rgba(150,100,200,.2);
+}
+.hidden-stats.show{display:flex;justify-content:center}
+.hidden-stat{font-family:var(--font-dot);font-size:10px;color:var(--purple);margin:0 8px}
+
+/* Main Content */
+.game-main{
+flex:1;overflow-y:auto;padding:12px;
+display:flex;flex-direction:column;gap:10px;
+scroll-behavior:smooth;
+}
+
+/* Message bubbles */
+.msg{
+padding:10px 14px;border-radius:12px;
+font-size:13px;line-height:1.6;
+max-width:88%;animation:msgIn .3s ease;
+position:relative;
+}
+@keyframes msgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.msg-minegishi{
+background:linear-gradient(135deg,#2a2535,#1e1a2a);
+border:1px solid rgba(224,112,144,.2);
+align-self:flex-start;border-bottom-left-radius:4px;
+}
+.msg-minegishi .msg-name{color:var(--pink);font-size:10px;font-weight:700;margin-bottom:4px;font-family:var(--font-dot)}
+.msg-minegishi .msg-thought{color:var(--purple);font-size:11px;font-style:italic;margin-top:4px;opacity:.8}
+.msg-ceo{
+background:linear-gradient(135deg,#2a2518,#2a1e10);
+border:1px solid rgba(212,168,67,.2);
+align-self:flex-end;border-bottom-right-radius:4px;
+}
+.msg-ceo .msg-name{color:var(--gold);font-size:10px;font-weight:700;margin-bottom:4px;font-family:var(--font-dot)}
+.msg-system{
+background:rgba(68,136,204,.1);border:1px solid rgba(68,136,204,.2);
+align-self:center;text-align:center;font-family:var(--font-dot);font-size:11px;
+color:var(--blue);max-width:95%;
+}
+.msg-news{
+background:var(--card);border:1px solid var(--text3);
+align-self:center;max-width:95%;width:100%;
+font-family:var(--font-dot);font-size:11px;
+padding:12px;
+}
+.msg-news .news-header{
+font-family:var(--font-mincho);font-size:13px;font-weight:700;
+color:var(--gold);border-bottom:1px solid var(--text3);
+padding-bottom:6px;margin-bottom:8px;text-align:center;
+}
+.msg-news .news-item{color:var(--text2);margin:4px 0;line-height:1.5}
+.msg-event{
+background:linear-gradient(135deg,rgba(224,64,64,.1),rgba(224,64,64,.05));
+border:1px solid rgba(224,64,64,.3);
+align-self:center;text-align:center;max-width:95%;
+}
+
+/* Choices */
+.choices{
+display:flex;flex-direction:column;gap:8px;
+padding:8px 0;
+}
+.choice-btn{
+background:var(--card2);border:1px solid var(--text3);
+color:var(--text);font-size:13px;
+padding:12px 16px;border-radius:8px;
+cursor:pointer;text-align:left;
+font-family:var(--font-gothic);
+transition:all .2s;line-height:1.5;
+}
+.choice-btn:active{background:var(--gold);color:var(--bg);border-color:var(--gold);transform:scale(.98)}
+.choice-btn .choice-effect{font-size:10px;color:var(--text3);margin-top:4px;display:block}
+
+/* Yacht Collection Modal */
+.modal-overlay{
+position:fixed;top:0;left:0;right:0;bottom:0;
+background:rgba(0,0,0,.85);z-index:100;
+display:none;align-items:center;justify-content:center;
+padding:20px;
+}
+.modal-overlay.show{display:flex}
+.modal{
+background:var(--card);border:1px solid var(--gold);
+border-radius:12px;padding:16px;
+max-width:420px;width:100%;max-height:80vh;overflow-y:auto;
+}
+.modal-title{
+font-family:var(--font-mincho);font-size:18px;color:var(--gold);
+text-align:center;margin-bottom:12px;
+border-bottom:1px solid var(--text3);padding-bottom:8px;
+}
+.yacht-item{
+display:flex;justify-content:space-between;align-items:center;
+padding:8px;border-bottom:1px solid rgba(255,255,255,.05);
+font-size:12px;
+}
+.yacht-item.locked{opacity:.3}
+.yacht-name{color:var(--text)}
+.yacht-price{color:var(--gold);font-family:var(--font-dot);font-size:11px}
+.yacht-check{color:var(--green);font-size:16px}
+.modal-close{
+display:block;margin:12px auto 0;
+background:none;border:1px solid var(--text3);color:var(--text2);
+padding:8px 24px;border-radius:6px;cursor:pointer;font-family:var(--font-gothic);
+}
+.modal-close:active{background:var(--text3)}
+
+/* Ending screen */
+#ending-screen{
+background:linear-gradient(180deg,#0d0a06,#1a1410);
+align-items:center;justify-content:center;padding:24px;
+}
+.ending-content{
+text-align:center;max-width:360px;
+opacity:0;animation:fadeUp 1s .5s forwards;
+}
+.ending-type{font-family:var(--font-dot);font-size:11px;color:var(--gold);letter-spacing:4px;margin-bottom:8px}
+.ending-title{font-family:var(--font-mincho);font-size:24px;color:var(--gold2);margin-bottom:20px;line-height:1.4}
+.ending-text{
+font-family:var(--font-mincho);font-size:13px;line-height:2;
+color:var(--text2);white-space:pre-line;text-align:left;
+margin-bottom:24px;padding:16px;
+background:var(--card);border-radius:8px;border:1px solid var(--text3);
+max-height:50vh;overflow-y:auto;
+}
+.ending-stats{font-family:var(--font-dot);font-size:11px;color:var(--text3);margin-bottom:20px}
+.restart-btn{
+font-family:var(--font-mincho);font-size:16px;
+background:none;border:1px solid var(--gold);color:var(--gold);
+padding:10px 36px;cursor:pointer;letter-spacing:2px;
+}
+.restart-btn:active{background:var(--gold);color:var(--bg)}
+
+/* Transitions */
+.fade-out{animation:fadeOut .5s forwards}
+@keyframes fadeOut{to{opacity:0}}
+
+/* CEO mode filter */
+.ceo-mode .stat-val{color:var(--green)!important;animation:none!important}
+.ceo-mode .stats-bar{background:linear-gradient(135deg,#1a2a18,#1e2a10)}
+.ceo-mode .msg-minegishi{opacity:.6}
+</style>
+</head>
+<body>
+
+<!-- TITLE -->
+<div id="title-screen" class="screen active">
+<div class="title-deco">🏢</div>
+<div class="title-sub">経営シミュレーション</div>
+<div class="title-main">ギリギリ商事<br>〜秘書は見た！<br>社長の大暴走〜</div>
+<div class="title-tagline">— あなたは秘書。社長は暴走。会社は崖っぷち。 —</div>
+<div class="title-ver">v2.0 -壊しに行く編-</div>
+<div class="title-stamp">極秘</div>
+<button class="start-btn" onclick="startGame()">着 任 す る</button>
+</div>
+
+<!-- GAME -->
+<div id="game-screen" class="screen">
+<div class="game-header">
+ <div class="header-left">
+  <div class="period-label" id="period-label">第1期 4月</div>
+  <div class="company-name">ギリギリ商事株式会社</div>
+ </div>
+ <div class="header-btns">
+  <button class="header-btn" onclick="toggleYachtModal()">🛥</button>
+  <button class="header-btn" id="ceo-mode-btn" onclick="toggleCeoMode()">👁</button>
+ </div>
+</div>
+<div class="stats-bar" id="stats-bar">
+ <div class="stat-item"><span class="stat-icon">💵</span><span class="stat-val" id="stat-money">500</span><span class="stat-label">資金(万)</span></div>
+ <div class="stat-item"><span class="stat-icon">😊</span><span class="stat-val" id="stat-trust">70</span><span class="stat-label">信頼</span></div>
+ <div class="stat-item"><span class="stat-icon">📦</span><span class="stat-val" id="stat-product">50</span><span class="stat-label">商品力</span></div>
+ <div class="stat-item"><span class="stat-icon">💄</span><span class="stat-val" id="stat-mental">80</span><span class="stat-label">峰岸</span></div>
+ <div class="stat-item"><span class="stat-icon">🔥</span><span class="stat-val" id="stat-rampage">0</span><span class="stat-label">暴走</span></div>
+</div>
+<div class="hidden-stats" id="hidden-stats">
+ <span class="hidden-stat" id="hs-jinbo">👑 人望: --</span>
+ <span class="hidden-stat" id="hs-kodoku">💔 孤独: --</span>
+ <span class="hidden-stat" id="hs-honne">🕊 本音: --</span>
+</div>
+<div class="game-main" id="game-main"></div>
+</div>
+
+<!-- ENDING -->
+<div id="ending-screen" class="screen">
+<div class="ending-content">
+ <div class="ending-type" id="ending-type"></div>
+ <div class="ending-title" id="ending-title"></div>
+ <div class="ending-text" id="ending-text"></div>
+ <div class="ending-stats" id="ending-stats"></div>
+ <button class="restart-btn" onclick="location.reload()">もう一度</button>
+</div>
+</div>
+
+<!-- YACHT MODAL -->
+<div class="modal-overlay" id="yacht-modal">
+<div class="modal">
+ <div class="modal-title">🛥 ヨットコレクション図鑑</div>
+ <div id="yacht-list"></div>
+ <button class="modal-close" onclick="toggleYachtModal()">閉じる</button>
+</div>
+</div>
+
+<script>
+// ===== GAME STATE =====
+const G = {
+ money: 500, trust: 70, product: 50, mental: 80, rampage: 0,
+ jinbo: 50, kodoku: 0, honne: 0,
+ period: 1, month: 0, // month 0-11
+ yachts: new Array(11).fill(false), // 0-9 + secret
+ yachtCount: 0,
+ ceoMode: false,
+ gameOver: false,
+ choicesMade: 0,
+ totalProposalsAccepted: 0,
+ apologized: false,
+};
+
+// ===== YACHT DATA =====
+const YACHTS = [
+ {name:"現実逃避号",price:1000,desc:"基本のヨット"},
+ {name:"税金対策号",price:1200,desc:"効果なし"},
+ {name:"銀行員から逃げる号",price:1500,desc:"逃げ切れない"},
+ {name:"これがロマンや号",price:1800,desc:"社長絶賛"},
+ {name:"峰岸さんも乗る？号",price:2000,desc:"「結構です」"},
+ {name:"借金返済まだ？号",price:2500,desc:"当然まだ"},
+ {name:"もう一艘買いました号",price:3000,desc:"2隻目"},
+ {name:"ヨットで通勤号",price:3500,desc:"港から徒歩2h"},
+ {name:"会社より高い号",price:4000,desc:"資産評価"},
+ {name:"夜逃げ仕様号",price:5000,desc:"完全装備"},
+ {name:"峰岸のヨット日記",price:0,desc:"シークレット"},
+];
+
+// ===== MINEGISHI TONE =====
+function getMTone(){
+ const m=G.mental;
+ if(m>=80)return{tone:"standard",call:"社長",thought:"……"};
+ if(m>=60)return{tone:"cold",call:"社長",thought:"はあ"};
+ if(m>=40)return{tone:"give-up",call:"社長…",thought:"もう知らない"};
+ if(m>=20)return{tone:"toxic",call:"一条さん",thought:"バカですか"};
+ if(m>=10)return{tone:"no-keigo",call:"一条",thought:"無理"};
+ if(m>=1)return{tone:"silent",call:"",thought:"目が死んでる"};
+ return{tone:"quit",call:"",thought:""};
+}
+
+function mPrefix(){
+ const t=getMTone();
+ if(t.tone==="silent")return{name:"峰岸冴子",text:"「……」"};
+ if(t.tone==="quit")return null;
+ return{name:"峰岸冴子",call:t.call};
+}
+
+// ===== DOM =====
+const $main=()=>document.getElementById('game-main');
+const scrollBottom=()=>setTimeout(()=>{const m=$main();m.scrollTop=m.scrollHeight},50);
+
+function addMsg(type,html,delay=0){
+ return new Promise(r=>{
+  setTimeout(()=>{
+   const d=document.createElement('div');
+   d.className='msg msg-'+type;
+   d.innerHTML=html;
+   $main().appendChild(d);
+   scrollBottom();
+   r();
+  },delay);
+ });
+}
+
+function addChoices(choices){
+ const wrap=document.createElement('div');
+ wrap.className='choices';
+ choices.forEach(c=>{
+  const b=document.createElement('button');
+  b.className='choice-btn';
+  b.innerHTML=c.label+(c.effect?`<span class="choice-effect">${c.effect}</span>`:'');
+  b.onclick=()=>{
+   wrap.querySelectorAll('.choice-btn').forEach(x=>x.disabled=true);
+   wrap.style.opacity='.5';
+   c.action();
+  };
+  wrap.appendChild(b);
+ });
+ $main().appendChild(wrap);
+ scrollBottom();
+}
+
+// ===== UPDATE UI =====
+function updateUI(){
+ document.getElementById('period-label').textContent=`第${G.period}期 ${['4','5','6','7','8','9','10','11','12','1','2','3'][G.month]}月`;
+
+ const setStatVal=(id,val,max)=>{
+  const el=document.getElementById(id);
+  if(G.ceoMode && id!=='stat-rampage'){
+   const fakes={
+    'stat-money':'いっぱい','stat-trust':'最高','stat-product':'世界一',
+    'stat-mental':'元気','stat-rampage':G.rampage
+   };
+   el.textContent=fakes[id]||val;
+   el.className='stat-val good';
+   return;
+  }
+  el.textContent=val;
+  el.className='stat-val'+(val<=20?' danger':val<=40?' warning':val>=80?' good':'');
+ };
+ setStatVal('stat-money',G.money,9999);
+ setStatVal('stat-trust',G.trust,100);
+ setStatVal('stat-product',G.product,100);
+ setStatVal('stat-mental',G.mental,100);
+ setStatVal('stat-rampage',G.rampage);
+
+ // Hidden stats
+ const hs=document.getElementById('hidden-stats');
+ if(G.mental<=40||G.rampage>=50){
+  hs.classList.add('show');
+  document.getElementById('hs-jinbo').textContent=`👑 人望: ${G.jinbo}`;
+  document.getElementById('hs-kodoku').textContent=`💔 孤独: ${G.kodoku}`;
+  if(G.jinbo>=80) document.getElementById('hs-honne').textContent=`🕊 本音: ${G.honne}`;
+ }
+}
+
+function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
+function mod(key,delta){
+ if(key==='money')G.money=clamp(G.money+delta,-9999,9999);
+ else if(key==='trust')G.trust=clamp(G.trust+delta,0,100);
+ else if(key==='product')G.product=clamp(G.product+delta,0,100);
+ else if(key==='mental')G.mental=clamp(G.mental+delta,0,100);
+ else if(key==='rampage')G.rampage=Math.max(0,G.rampage+delta);
+ else if(key==='jinbo')G.jinbo=clamp(G.jinbo+delta,0,100);
+ else if(key==='kodoku')G.kodoku=clamp(G.kodoku+delta,0,100);
+ else if(key==='honne')G.honne=clamp(G.honne+delta,0,100);
+ updateUI();
+}
+
+// ===== PROPOSALS GENERATOR =====
+function getProposals(){
+ const r=G.rampage;
+ const pool=[];
+
+ // Level 0-9
+ pool.push(
+  {text:"AI導入や！うちもDXするで！",cost:800,trust:5,product:15,mental:-3,rampage:5,cat:"まとも"},
+  {text:"ペットサウナ事業、始めるで！",cost:300,trust:-5,product:5,mental:-8,rampage:7,cat:"微妙"},
+  {text:"ヨット買うで！ロマンや！",cost:0,trust:-5,product:0,mental:-25,rampage:15,cat:"ヨット",yacht:true},
+  {text:"社員旅行や！ハワイ行くで！",cost:400,trust:15,product:0,mental:-5,rampage:3,cat:"散財"},
+  {text:"新商品開発に投資するで！",cost:600,trust:5,product:20,mental:2,rampage:2,cat:"まとも"},
+  {text:"テレビCM打つで！ドーンとな！",cost:700,trust:3,product:10,mental:-5,rampage:4,cat:"散財"},
+  {text:"オフィスを六本木に移転や！",cost:500,trust:8,product:3,mental:-10,rampage:6,cat:"虚栄"},
+ );
+
+ if(r>=10){
+  pool.push(
+   {text:"宇宙事業に進出するで！月にオフィス建てるんや！",cost:2000,trust:-10,product:-5,mental:-15,rampage:12,cat:"狂気"},
+   {text:"メタバースに土地買うで！仮想世界のギリギリ商事や！",cost:1500,trust:-8,product:5,mental:-12,rampage:10,cat:"狂気"},
+   {text:"NFT発行するで！何に使うかは後で考える！",cost:500,trust:-5,product:0,mental:-10,rampage:8,cat:"意味不明"},
+  );
+ }
+ if(r>=20){
+  pool.push(
+   {text:"国家を樹立するで！ギリギリ共和国や！",cost:100,trust:-20,product:-10,mental:-20,rampage:15,cat:"現実崩壊"},
+   {text:"独自通貨「ギリギリコイン」を発行するで！",cost:300,trust:-15,product:0,mental:-18,rampage:12,cat:"現実崩壊"},
+   {text:"峰岸さん、副社長になってくれ！",cost:0,trust:0,product:0,mental:-15,rampage:8,cat:"峰岸案件"},
+  );
+ }
+ if(r>=30){
+  pool.push(
+   {text:"社長室に玉座を設置するで！金ピカのやつ！",cost:200,trust:-15,product:-5,mental:-20,rampage:10,cat:"狂気"},
+   {text:"社訓を「ロマン」一文字にするで！",cost:0,trust:-10,product:-5,mental:-15,rampage:8,cat:"狂気"},
+   {text:"決算書、絵日記で出すで！数字より気持ちや！",cost:0,trust:-20,product:-10,mental:-25,rampage:15,cat:"狂気"},
+  );
+ }
+ if(r>=40){
+  pool.push(
+   {text:"銀行を買収するで！借金チャラや！",cost:100,trust:-25,product:0,mental:-25,rampage:15,cat:"伝説"},
+   {text:"ライバル会社の社長に決闘を申し込むで！",cost:0,trust:-20,product:-5,mental:-20,rampage:12,cat:"伝説"},
+   {text:"株主総会で漫談するで！ウケるやろ！",cost:0,trust:-30,product:0,mental:-25,rampage:15,cat:"伝説"},
+  );
+ }
+
+ // Filter affordable
+ const affordable = pool.filter(p=>!p.yacht || G.money>=YACHTS[G.yachtCount>=10?9:G.yachtCount].price);
+
+ // Pick 2-3
+ const shuffled=affordable.sort(()=>Math.random()-.5);
+ const picks=shuffled.slice(0,Math.min(3,shuffled.length));
+
+ // Always add a safe option
+ picks.push({text:null,safe:true});
+
+ return picks;
+}
+
+// ===== MONTHLY REVENUE =====
+function calcRevenue(){
+ const base=50;
+ const productBonus=G.product*2;
+ const trustBonus=G.trust*1;
+ const random=Math.floor(Math.random()*80)-20;
+ return Math.floor(base+productBonus+trustBonus+random);
+}
+
+// ===== NEWSPAPER =====
+function generateNews(){
+ const t=getMTone();
+ const headlines=[];
+
+ // Top story based on recent events
+ const tops=[
+  `社長「${G.rampage>20?'国家作る':'次の夢'}、見えてきたで」`,
+  `ギリギリ商事、今期${G.money>300?'黒字':'赤字'}の見通し`,
+  `社長のヨット、現在${G.yachtCount}隻`,
+  G.rampage>30?`社長「決算書は心で読む」`:`社員インタビュー「社長は${G.trust>60?'まあまあ':'やばい'}です」`,
+  G.mental<40?`峰岸秘書、最近笑顔が消えた`:`峰岸秘書「${t.thought}」`,
+ ];
+ headlines.push(tops[Math.floor(Math.random()*tops.length)]);
+
+ const subs=[
+  `経済：${G.product>60?'商品力に期待の声':'商品力に不安の声'}`,
+  `人事：社員信頼度${G.trust}％`,
+  `特集：${G.rampage>20?'壊れゆく会社の記録':'中小企業の生き残り戦略'}`,
+  G.yachtCount>0?`コラム：ヨットと経営の関係（関係なし）`:`コラム：堅実経営とは何か`,
+ ];
+ headlines.push(subs[Math.floor(Math.random()*subs.length)]);
+
+ return headlines;
+}
+
+// ===== 1/100 GOD EVENT =====
+function checkGodEvent(){
+ return Math.random()<0.01;
+}
+
+// ===== GAME FLOW =====
+async function startGame(){
+ document.getElementById('title-screen').classList.remove('active');
+ document.getElementById('game-screen').classList.add('active');
+ updateUI();
+
+ await addMsg('system','📋 あなたは「ギリギリ商事」の秘書・峰岸冴子。<br>社長の暴走を止め…られるかは、あなた次第です。',200);
+ await addMsg('minegishi','<span class="msg-name">峰岸冴子</span>本日付で秘書に着任しました峰岸です。<br>社長……よろしくお願いします。<br><span class="msg-thought">（……この会社、大丈夫かしら）</span>',800);
+ await addMsg('ceo','<span class="msg-name">社長・一条大介</span>おう、峰岸さんか！<br>ワシについてきたら間違いないで！<br>まずは……夢の話をしようや！',1200);
+
+ setTimeout(()=>nextTurn(),2000);
+}
+
+async function nextTurn(){
+ if(G.gameOver)return;
+
+ // === Per-turn passive effects ===
+ // Revenue
+ const rev=calcRevenue();
+ mod('money',rev);
+
+ // Passive rampage from ignoring numbers
+ if(G.rampage>5)mod('rampage',2);
+ // Passive mental drain from rampage
+ if(G.rampage>20)mod('mental',-1);
+ // Kodoku rises with rampage
+ if(G.rampage>=50)mod('kodoku',2);
+
+ // Advance time
+ G.month++;
+ if(G.month>=12){
+  G.month=0;
+  G.period++;
+  // Year-end settlement
+  await yearEnd();
+  if(G.gameOver)return;
+ }
+ updateUI();
+
+ // Check game over
+ if(G.money<=0){await endGame('bankrupt');return;}
+ if(G.trust<=0){await endGame('collapse');return;}
+ if(G.mental<=0){await endGame('minegishi-quit');return;}
+
+ // Newspaper every quarter (months 0,3,6,9)
+ if(G.month%3===0){
+  const news=generateNews();
+  await addMsg('news',`<div class="news-header">📰 週刊ギリギリ商事 第${G.period*4+Math.floor(G.month/3)}号</div><div class="news-item">【トップ】${news[0]}</div><div class="news-item">【${news[1]}】</div>`,300);
+ }
+
+ // Random story events
+ if(Math.random()<0.15){
+  await randomStoryEvent();
+ }
+
+ // CEO proposes
+ await ceoPropose();
+}
+
+async function ceoPropose(){
+ // 1/100 god event
+ if(checkGodEvent()){
+  await addMsg('ceo','<span class="msg-name">社長・一条大介</span>峰岸さん……ワシな、ちゃんと考えたんや。<br>BtoB向けのSaaS型サブスク……やらへんか？',400);
+  await addMsg('minegishi','<span class="msg-name">峰岸冴子</span>！？<br><span class="msg-thought">（社長……成長してる……！？）</span>',800);
+  addChoices([
+   {label:"採用する（まさかのまとも案）",effect:"商品力+25 信頼+10 峰岸メンタル+15",action:()=>{
+    mod('product',25);mod('trust',10);mod('mental',15);mod('money',-300);
+    addMsg('system','✨ 奇跡が起きた！社長がまともな提案を！',200).then(()=>setTimeout(nextTurn,1000));
+   }},
+   {label:"却下する（何か裏があるはず…）",effect:"峰岸メンタル-5",action:()=>{
+    mod('mental',-5);
+    addMsg('ceo','<span class="msg-name">社長・一条大介</span>……そうか。ワシ、ちゃんとしたらアカンのか……',200).then(()=>setTimeout(nextTurn,1000));
+   }},
+  ]);
+  return;
+ }
+
+ const proposals=getProposals();
+ const pick=proposals.find(p=>!p.safe)||proposals[0];
+
+ if(pick.safe){
+  await addMsg('ceo','<span class="msg-name">社長・一条大介</span>今月は……まあ、ゆっくりしよか。',400);
+  setTimeout(nextTurn,1000);
+  return;
+ }
+
+ const t=getMTone();
+ await addMsg('ceo',`<span class="msg-name">社長・一条大介</span>${pick.text}`,400);
+
+ // Minegishi reaction
+ let reaction='';
+ if(pick.cat==='ヨット')reaction=`${t.call}……またヨットですか。`;
+ else if(pick.cat==='狂気')reaction=t.tone==='toxic'?`正気ですか？`:`${t.call}、それは……`;
+ else if(pick.cat==='伝説')reaction=t.tone==='silent'?'「……」':`……もう何も言いません。`;
+ else if(pick.cat==='まとも')reaction=`${t.call}、悪くないと思います。`;
+ else reaction=`${t.call}、その予算は……`;
+
+ if(t.tone!=='quit'){
+  await addMsg('minegishi',`<span class="msg-name">峰岸冴子</span>${reaction}<br><span class="msg-thought">（${t.thought}）</span>`,600);
+ }
+
+ // Build choices
+ const choices=[];
+
+ // Accept
+ const costText=pick.cost>0?` 資金-${pick.cost}万`:'';
+ choices.push({
+  label:`「いいでしょう」（採用）`,
+  effect:`${costText}${pick.product>0?' 商品力+'+pick.product:''}${pick.product<0?' 商品力'+pick.product:''} 暴走+${pick.rampage}`,
+  action:()=>{
+   G.totalProposalsAccepted++;
+   mod('money',-pick.cost);
+   mod('trust',pick.trust);
+   mod('product',pick.product);
+   mod('mental',pick.mental);
+   mod('rampage',pick.rampage);
+   if(pick.yacht)buyYacht();
+   const resp=t.tone==='toxic'?'好きにしてください。':t.tone==='silent'?'「……」':'承知しました。';
+   addMsg('minegishi',`<span class="msg-name">峰岸冴子</span>${resp}`,200).then(()=>{
+    checkGameOver()||setTimeout(nextTurn,800);
+   });
+  }
+ });
+
+ // Reject gently
+ choices.push({
+  label:`「社長、今は控えましょう」（却下・やさしめ）`,
+  effect:"峰岸メンタル+5 暴走+1",
+  action:()=>{
+   mod('mental',5);mod('rampage',1);
+   addMsg('ceo','<span class="msg-name">社長・一条大介</span>そうかぁ……峰岸さんが言うなら、しゃーないな。',200).then(()=>setTimeout(nextTurn,800));
+  }
+ });
+
+ // Reject harshly
+ choices.push({
+  label:`「それは無理です」（却下・きっぱり）`,
+  effect:"暴走-2 信頼+3 峰岸メンタル-3",
+  action:()=>{
+   mod('rampage',-2);mod('trust',3);mod('mental',-3);
+   const resp=G.rampage>20?'ワシの夢を……潰すんか……':'うーん、厳しいなぁ……';
+   addMsg('ceo',`<span class="msg-name">社長・一条大介</span>${resp}`,200).then(()=>setTimeout(nextTurn,800));
+  }
+ });
+
+ // Special: make CEO look at numbers
+ if(Math.random()<0.3){
+  choices.push({
+   label:`「社長、まず数字を見てください」`,
+   effect:"峰岸メンタル+3 暴走-3 社長人望+5",
+   action:()=>{
+    mod('mental',3);mod('rampage',-3);mod('jinbo',5);
+    addMsg('ceo','<span class="msg-name">社長・一条大介</span>数字？ああ……（チラッ）……なるほどな。',200).then(()=>{
+     addMsg('minegishi','<span class="msg-name">峰岸冴子</span><span class="msg-thought">（見た……社長が数字を見た……！）</span>',400).then(()=>setTimeout(nextTurn,800));
+    });
+   }
+  });
+ }
+
+ addChoices(choices);
+}
+
+function buyYacht(){
+ const idx=G.yachtCount;
+ if(idx>=10)return;
+ const yacht=YACHTS[idx];
+ mod('money',-yacht.price);
+ G.yachts[idx]=true;
+ G.yachtCount++;
+ addMsg('system',`🛥 「${yacht.name}」を購入！（${yacht.price}万円）<br>${yacht.desc}`,100);
+ // Secret yacht diary
+ if(G.yachtCount>=5 && G.mental>=60){
+  G.yachts[10]=true;
+  addMsg('system','📔 シークレット解放：「峰岸のヨット日記」',300);
+ }
+}
+
+async function yearEnd(){
+ const profit=G.money>300;
+ await addMsg('system',`📊 【第${G.period}期 決算】<br>資金：${G.money}万円<br>結果：${profit?'✅ 黒字':'❌ 赤字'}<br>ヨット保有：${G.yachtCount}隻`,400);
+
+ if(profit){
+  mod('mental',Math.min(10,Math.max(2,Math.floor(G.money/100))));
+  mod('trust',5);
+  await addMsg('minegishi','<span class="msg-name">峰岸冴子</span>黒字です。よく……持ちましたね。',600);
+ }else{
+  mod('mental',-10);mod('trust',-5);
+  const t=getMTone();
+  await addMsg('minegishi',`<span class="msg-name">峰岸冴子</span>${t.tone==='toxic'?'赤字ですよ。わかってます？':'赤字です……'}<br><span class="msg-thought">（${t.thought}）</span>`,600);
+ }
+
+ // Check true ending conditions
+ if(G.period>=10 && G.mental>=80 && G.rampage<=10 && G.trust>=90 && G.product>=80 && G.yachtCount===0){
+  await endGame('true-end');
+ }
+}
+
+// ===== RANDOM STORY EVENTS =====
+async function randomStoryEvent(){
+ const pool=[];
+
+ // CEO apologizes (rare, raises mental a lot)
+ if(!G.apologized && G.mental<50 && Math.random()<0.2){
+  pool.push(async()=>{
+   G.apologized=true;
+   await addMsg('ceo','<span class="msg-name">社長・一条大介</span>……峰岸さん。<br>すまんな、いつも迷惑かけて。',300);
+   await addMsg('minegishi','<span class="msg-name">峰岸冴子</span>……！<br><span class="msg-thought">（社長が……謝った……！？）</span>',600);
+   mod('mental',15);mod('jinbo',10);
+  });
+ }
+
+ // 10-year memory (low probability)
+ if(G.period>=3 && G.mental>20 && G.mental<70){
+  pool.push(async()=>{
+   await addMsg('minegishi','<span class="msg-name">峰岸冴子</span>……私、新卒で入って10年です。',300);
+   await addMsg('ceo','<span class="msg-name">社長・一条大介</span>えっ、もうそんな！？',600);
+   await addMsg('minegishi','<span class="msg-name">峰岸冴子</span>最初の3年、社長はいわゆる"モラハラ"でした。',900);
+   await addMsg('ceo','<span class="msg-name">社長・一条大介</span>…………',1200);
+   await addMsg('minegishi','<span class="msg-name">峰岸冴子</span>でも、変わりましたよね。<br>あのリストラの時、自分の給料削ってでも社員を守ろうとした。',1500);
+   await addMsg('ceo','<span class="msg-name">社長・一条大介</span>……覚えてへんわ。',1800);
+   await addMsg('minegishi','<span class="msg-name">峰岸冴子</span><span class="msg-thought">（小さく笑う）</span>',2100);
+   mod('jinbo',10);mod('honne',15);
+  });
+ }
+
+ // Random minor events
+ pool.push(async()=>{
+  const events=[
+   {msg:'💼 取引先から新規案件の打診が来た。',money:100,product:5},
+   {msg:'🏥 社員がインフルエンザで半数ダウン。',trust:-5,product:-3},
+   {msg:'📈 商品がSNSでバズった！',money:150,product:10,trust:5},
+   {msg:'⚡ サーバーがダウンした。復旧費用が必要。',money:-100},
+   {msg:'🎓 社員が資格を取得した。',product:5,trust:3},
+   {msg:'📉 競合が値下げ攻勢。',product:-5,money:-50},
+  ];
+  const e=events[Math.floor(Math.random()*events.length)];
+  await addMsg('event',`<span class="msg-name">📌 イベント</span>${e.msg}`,300);
+  if(e.money)mod('money',e.money);
+  if(e.product)mod('product',e.product);
+  if(e.trust)mod('trust',e.trust);
+ });
+
+ if(pool.length>0){
+  const fn=pool[Math.floor(Math.random()*pool.length)];
+  await fn();
+ }
+}
+
+// ===== GAME OVER =====
+function checkGameOver(){
+ if(G.money<=0){endGame('bankrupt');return true;}
+ if(G.trust<=0){endGame('collapse');return true;}
+ if(G.mental<=0){endGame('minegishi-quit');return true;}
+ return false;
+}
+
+async function endGame(type){
+ G.gameOver=true;
+ await new Promise(r=>setTimeout(r,500));
+
+ const endings={
+  'bankrupt':{
+   type:'BAD END',title:'倒産',
+   text:G.mental>0?
+    `峰岸\n「また、こうなるんですね。」\n\n社長\n「……すまん。」\n\n峰岸\n「次、起業されるなら、\n　秘書、募集してください。」\n\n社長\n「……！\n　お前、ワシのこと……！」\n\n峰岸\n「使い物になるまで育てたのは私ですから。」\n\n--------\n\nギリギリ商事、倒産。\n\nでも、二人の物語は\nまだ終わっていない。`
+    :
+    `ギリギリ商事、倒産。\n\n社長室には誰もいなかった。\n\n峰岸はとっくに辞めていた。\n\n--------\n\n後に社長は語る。\n「ワシが悪かった」\n\n誰に謝ったのかは、\n本人にもわからなかった。`,
+  },
+  'collapse':{
+   type:'BAD END',title:'社員総離反',
+   text:`社員が全員辞めた。\n\nオフィスに残ったのは\n社長と、${G.yachtCount}隻のヨットだけ。\n\n社長\n「……ヨットで暮らすか」\n\n${G.mental>0?`峰岸\n「……（深いため息）\n　私も辞めます。\n　さすがに、もう。」`:`峰岸はすでにいなかった。`}\n\n--------\n\nギリギリ商事、事実上の解散。`,
+  },
+  'minegishi-quit':{
+   type:'NORMAL END',title:'峰岸冴子、退職',
+   text:`峰岸\n「社長。\n　長い間、お世話になりました。」\n\n社長\n「……峰岸さん……？」\n\n峰岸\n「退職届、出させていただきます。」\n\n社長\n「待ってくれ！ワシ、変わるから！\n　ヨットも売る！数字も見る！」\n\n峰岸\n「……遅いですよ、${getMTone().call||'一条さん'}。」\n\n--------\n\n峰岸冴子は静かに会社を去った。\n\n社長は初めて、自分で\n決算書を開いた。\n\n読み方は、わからなかった。`,
+  },
+  'true-end':{
+   type:'TRUE END',title:'奇跡のIPO',
+   text:`【上場審査通過の連絡】\n\n社長\n「……峰岸さん。\n　ワシな、ずっと言えんかったことがある。」\n\n峰岸\n「何です？」\n\n社長\n「お前のおかげや。\n　ワシ、数字見るようになったで。」\n\n峰岸\n「……（少し間）」\n\n峰岸\n「……知ってました。\n　1年前から、ちゃんと決算書読んでますよね。」\n\n社長\n「！？　なんでわかった……！」\n\n峰岸\n「（小さく笑って）\n　だって、無駄遣いが減りましたから。」\n\n--------\n\n【数ヶ月後】\nギリギリ商事、東証グロース上場。\n\n初値は公募価格を15％上回った。\n\n峰岸はまだ辞めていない。\n\n社長はまだ夢を見ている。\n\nでも、少しだけ現実を見るようになった。`,
+  },
+ };
+
+ const end=endings[type];
+
+ document.getElementById('game-screen').classList.remove('active');
+ document.getElementById('ending-screen').classList.add('active');
+ document.getElementById('ending-type').textContent=end.type;
+ document.getElementById('ending-title').textContent=end.title;
+ document.getElementById('ending-text').textContent=end.text;
+ document.getElementById('ending-stats').innerHTML=
+  `第${G.period}期 ${G.month+1}ヶ月目で${type==='true-end'?'達成':'終了'}<br>`+
+  `ヨット：${G.yachtCount}隻 ｜ 暴走指数：${G.rampage} ｜ 提案採用：${G.totalProposalsAccepted}回`;
+}
+
+// ===== YACHT MODAL =====
+function toggleYachtModal(){
+ const m=document.getElementById('yacht-modal');
+ m.classList.toggle('show');
+ if(m.classList.contains('show'))renderYachtList();
+}
+function renderYachtList(){
+ const list=document.getElementById('yacht-list');
+ list.innerHTML='';
+ YACHTS.forEach((y,i)=>{
+  const owned=G.yachts[i];
+  const d=document.createElement('div');
+  d.className='yacht-item'+(owned?'':' locked');
+  d.innerHTML=`<span class="yacht-name">${owned?y.name:'？？？？？'}</span>`+
+   `<span class="yacht-price">${owned?y.desc:y.price>0?y.price+'万':'---'}</span>`+
+   (owned?'<span class="yacht-check">✓</span>':'');
+  list.appendChild(d);
+ });
+}
+
+// ===== CEO MODE =====
+function toggleCeoMode(){
+ G.ceoMode=!G.ceoMode;
+ document.getElementById('stats-bar').classList.toggle('ceo-mode',G.ceoMode);
+ document.getElementById('ceo-mode-btn').classList.toggle('active-mode',G.ceoMode);
+ updateUI();
+ if(G.ceoMode){
+  addMsg('system','👁 一条完全主観モードON<br>「ワシの目には全部うまくいっとる！」');
+ }else{
+  addMsg('system','👁 主観モードOFF<br>「……現実に戻ります」');
+ }
+}
+</script>
+</body>
+</html>
